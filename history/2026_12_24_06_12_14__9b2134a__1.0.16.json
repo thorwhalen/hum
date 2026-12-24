@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 0.9609763622283936,
+  "commit_message": "Merge 86e878d5fdfc9a1216b00b570a8026de2ea3b857 into b3fc33929799c2b67f3953c066d4af76cbf66332",
+  "commit_sha": "9b2134a2e5a078edd48b542f60561e7917913b30",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 138,
+      "comment_lines_ratio": 0.0589491670226399,
+      "docs_lines": 502,
+      "empty_lines": 468,
+      "empty_lines_ratio": 0.19991456642460487,
+      "files_analyzed": 12,
+      "function_lines": 1669,
+      "function_lines_ratio": 0.7129431866723622,
+      "mean_lines_per_function": 13.908333333333333,
+      "num_classes": 12,
+      "num_functions": 120,
+      "pypi_version": "1.0.16",
+      "total_lines": 2341
+    },
+    "wily": {
+      "cyclomatic_avg": 2.958974358974359,
+      "files_analyzed": 24,
+      "maintainability_index": 74.48616063178594,
+      "total_loc": 3950
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-11-23T05:38:29Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/thorwhalen/hum/actions/runs/45118999658",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T06:12:13.855003Z",
+  "workflow_status": {}
+}
