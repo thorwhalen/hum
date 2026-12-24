@@ -788,21 +788,24 @@ class Synth(MutableMapping):
         if self._recording and (live_updates or rebuild_updates):
             self._record_update(updates)
 
+        values_before = {
+            k: v.value for k, v in self.knobs.items() if isinstance(v, SigTo)
+        }
         if live_updates:
             self.knobs.update(live_updates)
 
         if rebuild_updates:
-            self._rebuild_graph(rebuild_updates)
+            self._rebuild_graph(rebuild_updates, start_dials_at=values_before)
 
     def _translated(self, key, val):
         """``val`` through the ``value_trans`` of ``key``, if it has one.
 
-        Of a transition (``{"value": 60, "time": 1}``), only the value is translated.
+        Of the transition of a dial (``{"value": 60, "time": 1}``), only the value is.
         """
         if not self._has_value_trans or key not in self._value_trans:
             return val
         trans = self._value_trans[key]
-        if not isinstance(val, dict):
+        if key not in self._dials or not isinstance(val, dict):
             return trans(val)
         return {**val, "value": trans(val["value"])} if "value" in val else val
 
@@ -823,12 +826,13 @@ class Synth(MutableMapping):
         rel_time = time.time() - self._recording_start_time
         self._recorded_events.append((rel_time, updates))
 
-    def _rebuild_graph(self, rebuild_updates: KnobsDict):
+    def _rebuild_graph(self, rebuild_updates: KnobsDict, *, start_dials_at=()):
         """
         Rebuild the synthesizer graph when structural parameters change.
 
         This happens when non-SigTo parameters are updated, requiring a complete
-        reconstruction of the synthesis graph.
+        reconstruction of the synthesis graph. The dials keep their value, time, mul
+        and add; ``start_dials_at`` has the values that they move from.
 
         Note: This method does NOT record events. Recording happens once, in
         ``update()`` — the single logging chokepoint — which already includes
@@ -845,7 +849,7 @@ class Synth(MutableMapping):
         # Start from live current knob values
         for k, v in self.knobs.items():
             if isinstance(v, SigTo):
-                merged_params[k] = v.value  # unwrap SigTo current value
+                merged_params[k] = sigto_to_dict(v)
             else:
                 merged_params[k] = v
 
@@ -857,8 +861,12 @@ class Synth(MutableMapping):
 
         # Rebuild knobs
         new_initial_knob_params = {}
+        start_dials_at = dict(start_dials_at)
         for name, spec in merged_params.items():
             if name in self._dials:
+                start = start_dials_at.get(name)
+                if isinstance(spec, dict) and isinstance(start, (int, float)):
+                    spec = {**spec, "init": start}  # or it would move up from 0
                 new_initial_knob_params[name] = dict_to_sigto(spec)
             else:
                 new_initial_knob_params[name] = spec
@@ -1108,7 +1116,8 @@ class Synth(MutableMapping):
         if isinstance(events, list) and events and isinstance(events[0], tuple):
             ts, ev = events[0]
             if isinstance(ts, (int, float)) and isinstance(ev, dict):
-                events = ReplayEvents(events)
+                # (a copy: what is played may be recorded in the same list)
+                events = ReplayEvents(list(events), emit_none=False)
 
         with self:
             is_first = True
@@ -1118,24 +1127,30 @@ class Synth(MutableMapping):
                     continue
                 if inter_event_delay and not is_first:
                     time.sleep(inter_event_delay)
+                self.update(self._playable(updates, is_first=is_first))
                 is_first = False
-                self.update(self._without_unchanged_settings(updates))
             time.sleep(tail_time)
 
-    def _without_unchanged_settings(self, updates: KnobsDict) -> KnobsDict:
-        """``updates`` less the settings that are so already: a recording starts with all
-        of them, and a rebuild restarts the sound."""
+    def _playable(self, updates: KnobsDict, *, is_first: bool) -> KnobsDict:
+        """``updates`` less what a recording holds that is not a change.
 
-        def is_unchanged(key, val):
-            return key in self._settings and self.knobs[key] == self._translated(
-                key, val
-            )
+        It starts with the state of all knobs: also those that are neither a dial nor
+        a setting, and settings that are so already (a rebuild would restart the sound).
+        """
 
-        return {k: v for k, v in updates.items() if not is_unchanged(k, v)}
+        def is_a_change(key, val):
+            if key in self._settings:
+                was, val = self.knobs[key], self._translated(key, val)
+                # not all values compare to a bool (arrays, signals)
+                return not (is_first and (was is val or (was == val) is True))
+            return key in self._dials or key not in self.knobs
+
+        return {k: v for k, v in updates.items() if is_a_change(k, v)}
 
     def replay_events(self, control_events, *, tail_time=1.0):
         """Play a recording (see :meth:`get_recording`) at the pace it was made."""
-        events = ReplayEvents(control_events, emit_none=False)
+        # (a copy: what is played may be recorded in the same list)
+        events = ReplayEvents(list(control_events), emit_none=False)
         self.play_events(events, tail_time=tail_time)
 
     def _apply_event_sequence(self, events, delay_func, raw_params):

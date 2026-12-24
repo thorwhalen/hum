@@ -52,10 +52,11 @@ def played(fake_pyo_util, monkeypatch):
         note(f"build {waveform}")
         return Output()
 
-    def make(**kwargs):
-        synth = fake_pyo_util.Synth(tone, dials="freq", settings="waveform", **kwargs)
+    def make(func=tone, *, settings="waveform", **kwargs):
+        synth = fake_pyo_util.Synth(func, dials="freq", settings=settings, **kwargs)
         return synth, log
 
+    make.output = Output
     return make
 
 
@@ -144,3 +145,103 @@ def test_an_unknown_parameter_stops_the_synth(played):
     with pytest.raises(ValueError, match="Unknown parameter"):
         synth.replay_events([(0, {"frequency": 1})])
     assert log[-1][1] == "stop"
+
+
+def test_a_rebuild_keeps_how_a_dial_moves(played):
+    synth, _ = played()
+    start = {
+        "freq": {"value": 440, "time": 1, "mul": 0.5, "add": 3},
+        "waveform": "sine",
+    }
+    glide = {"freq": {"value": 880, "time": 3}, "waveform": "saw"}
+    seen = []
+
+    def events():
+        yield start
+        yield {"waveform": "square"}
+        seen.append(vars(synth.knobs["freq"]).copy())
+        yield glide
+        seen.append(vars(synth.knobs["freq"]).copy())
+
+    synth.play_events(events())
+    kept, gliding = [{k: d[k] for k in ("value", "time", "mul", "add")} for d in seen]
+    assert kept == {"value": 440, "time": 1, "mul": 0.5, "add": 3}
+    assert gliding == {"value": 880, "time": 3, "mul": 0.5, "add": 3}
+
+
+def test_a_rebuilt_dial_moves_from_where_it_was(played, fake_pyo_util, monkeypatch):
+    synth, _ = played()
+    specs = []
+    make_sigto = fake_pyo_util.dict_to_sigto
+
+    def spy(spec):
+        specs.append(spec)
+        return make_sigto(spec)
+
+    with synth:
+        monkeypatch.setattr(fake_pyo_util, "dict_to_sigto", spy)
+        synth.update({"freq": {"value": 880, "time": 3}, "waveform": "saw"})
+        synth.update({"waveform": "square"})
+    assert [(s["init"], s["value"], s["time"]) for s in specs] == [
+        (440, 880, 3),
+        (880, 880, 3),
+    ]
+
+
+def test_a_recording_holds_parameters_that_cannot_be_updated(played):
+    def tone(freq=440, amp=0.5, waveform="sine"):
+        return played.output()
+
+    synth, log = played(tone)
+    with synth:
+        synth.update({"freq": 220})
+    recording = synth.get_recording()
+    assert "amp" in recording[0][1]
+    log.clear()
+    synth.replay_events(recording)
+    assert 220 in [v for _, v in _values(log)]
+
+
+class _Array:
+    """As a numpy array: comparing gives one answer per element, not a bool."""
+
+    def __eq__(self, other):
+        return _Array()
+
+    def __bool__(self):
+        raise ValueError("ambiguous")
+
+
+def test_a_setting_that_does_not_compare_to_a_bool(played):
+    def tone(freq=440, waveform=_Array()):
+        return played.output()
+
+    synth, log = played(tone)
+    synth.replay_events([(0, {"waveform": _Array(), "freq": 1})])
+    synth.replay_events([(0, {"waveform": synth.knobs["waveform"], "freq": 2})])
+    assert [v for _, v in _values(log)] == [1, 2]
+
+
+def test_a_setting_that_is_a_dict_is_translated_whole(played):
+    built = []
+
+    def tone(freq=440, waveform=None):
+        built.append(waveform)
+        return played.output()
+
+    synth, _ = played(
+        tone, value_trans={"waveform": lambda w: w and {"value": w["value"] * 10}}
+    )
+    with synth:
+        synth.update({"waveform": {"value": 2}})
+    assert built[-1] == {"value": 20}
+
+
+def test_pairs_keep_their_times_and_their_list_may_be_the_log(played):
+    log_list = [(0, {"freq": 1}), (0.003, {"freq": 2}), (1.003, {"freq": 3})]
+    synth, log = played(event_log_factory=lambda: log_list)
+    synth.play_events(log_list, idle_sleep_time=0.02)
+    assert _values(log) == [(0, 1), (0.003, 2), (1.003, 3)]
+    log.clear()
+    synth.replay_events(log_list[:3])
+    assert [v for _, v in _values(log)] == [1, 2, 3]
