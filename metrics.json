@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 15.70719313621521,
-  "commit_message": "docs(readme): what/install first, prose unwrapped, audio blocks marked skip (#10)",
-  "commit_sha": "dc932c3e7df85fd3261673db2a0bb032069ff22e",
+  "collection_duration_seconds": 0.7705636024475098,
+  "commit_message": "Only dials are unwrapped in a rebuild: a setting may hold a signal",
+  "commit_sha": "86e878d5fdfc9a1216b00b570a8026de2ea3b857",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,42 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 97796,
-      "comment_lines_ratio": 0.05865608494804106,
-      "docs_lines": 395442,
-      "empty_lines": 248850,
-      "empty_lines_ratio": 0.1492552531731361,
-      "errors": [
-        "testFiles.py: invalid non-printable character U+FEFF (testFiles.py, line 1)",
-        "test_func_inspect_special_encoding.py: 'utf-8' codec can't decode byte 0xa4 in position 64: invalid start byte"
-      ],
-      "files_analyzed": 3166,
-      "function_lines": 1101683,
-      "function_lines_ratio": 0.6607674305064902,
-      "mean_lines_per_function": 21.098571319135896,
-      "num_classes": 8038,
-      "num_functions": 52216,
-      "pypi_version": "1.0.15",
-      "total_errors": 2,
-      "total_lines": 1667278
+      "comment_lines": 138,
+      "comment_lines_ratio": 0.0589491670226399,
+      "docs_lines": 502,
+      "empty_lines": 468,
+      "empty_lines_ratio": 0.19991456642460487,
+      "files_analyzed": 12,
+      "function_lines": 1669,
+      "function_lines_ratio": 0.7129431866723622,
+      "mean_lines_per_function": 13.908333333333333,
+      "num_classes": 12,
+      "num_functions": 120,
+      "pypi_version": "1.0.16",
+      "total_lines": 2341
     },
     "wily": {
-      "cyclomatic_avg": 0.0,
-      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
-      "files_analyzed": 0,
-      "maintainability_index": 0.0,
-      "total_loc": 0
+      "cyclomatic_avg": 2.958974358974359,
+      "files_analyzed": 24,
+      "maintainability_index": 74.48616063178594,
+      "total_loc": 3950
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-11-23T05:35:05Z",
+      "last_success_timestamp": "2026-11-23T05:38:29Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/hum/actions/runs/45118556633",
+      "run_url": "https://github.com/thorwhalen/hum/actions/runs/45118999658",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-11-23T05:37:11.104031Z",
+  "timestamp": "2026-12-24T06:11:58.959444Z",
   "workflow_status": {}
 }

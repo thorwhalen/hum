@@ -1,41 +1,34 @@
 metric,value
 schema_version,1.0
-timestamp,2026-11-23T05:37:11.104031Z
-commit_sha,dc932c3e7df85fd3261673db2a0bb032069ff22e
-commit_message,"docs(readme): what/install first, prose unwrapped, audio blocks marked skip (#10)"
+timestamp,2026-12-24T06:11:58.959444Z
+commit_sha,86e878d5fdfc9a1216b00b570a8026de2ea3b857
+commit_message,Only dials are unwrapped in a rebuild: a setting may hold a signal
 python_version,3.10
-metrics.umpyre_stats.num_functions,52216
-metrics.umpyre_stats.num_classes,8038
-metrics.umpyre_stats.total_lines,1667278
-metrics.umpyre_stats.empty_lines,248850
-metrics.umpyre_stats.comment_lines,97796
-metrics.umpyre_stats.docs_lines,395442
-metrics.umpyre_stats.function_lines,1101683
-metrics.umpyre_stats.empty_lines_ratio,0.1492552531731361
-metrics.umpyre_stats.comment_lines_ratio,0.05865608494804106
-metrics.umpyre_stats.function_lines_ratio,0.6607674305064902
-metrics.umpyre_stats.mean_lines_per_function,21.098571319135896
-metrics.umpyre_stats.files_analyzed,3166
-metrics.umpyre_stats.pypi_version,1.0.15
-metrics.umpyre_stats.errors,"['testFiles.py: invalid non-printable character U+FEFF (testFiles.py, line 1)', ""test_func_inspect_special_encoding.py: 'utf-8' codec can't decode byte 0xa4 in position 64: invalid start byte""]"
-metrics.umpyre_stats.total_errors,2
+metrics.umpyre_stats.num_functions,120
+metrics.umpyre_stats.num_classes,12
+metrics.umpyre_stats.total_lines,2341
+metrics.umpyre_stats.empty_lines,468
+metrics.umpyre_stats.comment_lines,138
+metrics.umpyre_stats.docs_lines,502
+metrics.umpyre_stats.function_lines,1669
+metrics.umpyre_stats.empty_lines_ratio,0.19991456642460487
+metrics.umpyre_stats.comment_lines_ratio,0.0589491670226399
+metrics.umpyre_stats.function_lines_ratio,0.7129431866723622
+metrics.umpyre_stats.mean_lines_per_function,13.908333333333333
+metrics.umpyre_stats.files_analyzed,12
+metrics.umpyre_stats.pypi_version,1.0.16
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-11-23T05:35:05Z
+metrics.workflow_status.last_success_timestamp,2026-11-23T05:38:29Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/thorwhalen/hum/actions/runs/45118556633
+metrics.workflow_status.run_url,https://github.com/thorwhalen/hum/actions/runs/45118999658
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,0.0
-metrics.wily.maintainability_index,0.0
-metrics.wily.total_loc,0
-metrics.wily.files_analyzed,0
-metrics.wily.error,"wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...
-Try 'wily report --help' for help.
-
-Error: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.
-"
+metrics.wily.cyclomatic_avg,2.958974358974359
+metrics.wily.maintainability_index,74.48616063178594
+metrics.wily.total_loc,3950
+metrics.wily.files_analyzed,24
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,15.70719313621521
+collection_duration_seconds,0.7705636024475098
