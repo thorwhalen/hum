@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T06:11:58.959444Z
+timestamp,2026-12-24T06:12:01.149512Z
 commit_sha,86e878d5fdfc9a1216b00b570a8026de2ea3b857
 commit_message,Only dials are unwrapped in a rebuild: a setting may hold a signal
 python_version,3.10
@@ -31,4 +31,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,0.7705636024475098
+collection_duration_seconds,0.8601963520050049
