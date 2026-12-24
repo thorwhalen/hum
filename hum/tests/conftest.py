@@ -50,8 +50,9 @@ def make_fake_pyo_module():
         pass
 
     class SigTo(PyoObject):
-        def __init__(self, value=0, time=0.025, init=None, mul=1, add=0):
+        def __init__(self, value=0, time=0.025, init=0.0, mul=1, add=0):
             self.value, self.time, self.mul, self.add = value, time, mul, add
+            self.init = init
 
         def __eq__(self, other):  # pragma: no cover - shape, not behaviour
             return NotImplemented

@@ -1,5 +1,6 @@
 """pyo utils"""
 
+import numbers
 import os
 from functools import partial
 import tempfile
@@ -832,7 +833,8 @@ class Synth(MutableMapping):
 
         This happens when non-SigTo parameters are updated, requiring a complete
         reconstruction of the synthesis graph. The dials keep their value, time, mul
-        and add; ``start_dials_at`` has the values that they move from.
+        and add; ``start_dials_at`` has the values that they had before the update,
+        from which they move (one that was still moving goes on from its target).
 
         Note: This method does NOT record events. Recording happens once, in
         ``update()`` — the single logging chokepoint — which already includes
@@ -856,8 +858,14 @@ class Synth(MutableMapping):
         # Also update with explicit new rebuild updates
         merged_params.update(rebuild_updates)
 
-        # Store updated synth_func_params
-        self._synth_func_params.update(merged_params)
+        # Store updated synth_func_params: what the next start() starts from. For a dial
+        # that is its value only, or it would move there from 0 in the time it last had.
+        self._synth_func_params.update(
+            {
+                k: v["value"] if isinstance(self.knobs[k], SigTo) else v
+                for k, v in merged_params.items()
+            }
+        )
 
         # Rebuild knobs
         new_initial_knob_params = {}
@@ -865,8 +873,11 @@ class Synth(MutableMapping):
         for name, spec in merged_params.items():
             if name in self._dials:
                 start = start_dials_at.get(name)
-                if isinstance(spec, dict) and isinstance(start, (int, float)):
-                    spec = {**spec, "init": start}  # or it would move up from 0
+                if name in start_dials_at:
+                    if isinstance(start, numbers.Real):  # or it would move up from 0
+                        spec = {**spec, "init": float(start)}
+                    else:  # a list or a signal: `init` takes none, so get there fast
+                        spec = {k: v for k, v in spec.items() if k != "time"}
                 new_initial_knob_params[name] = dict_to_sigto(spec)
             else:
                 new_initial_knob_params[name] = spec
@@ -1110,7 +1121,8 @@ class Synth(MutableMapping):
         - a list of (timestamp, KnobsDict) pairs (automatically wrapped).
 
         Each event is applied when the stream yields it, as :meth:`update` does: a
-        dial moves, a setting that changes rebuilds the synth.
+        dial moves, and a setting rebuilds the synth, which restarts the sound (so a
+        stream should name a setting only when it changes).
         """
         # Auto-wrap if we detect a list of (timestamp, KnobsDict) format
         if isinstance(events, list) and events and isinstance(events[0], tuple):
@@ -1138,11 +1150,19 @@ class Synth(MutableMapping):
         a setting, and settings that are so already (a rebuild would restart the sound).
         """
 
+        def is_same(a, b):
+            try:
+                return a is b or (a == b) is True
+            except Exception:  # arrays and signals do not compare to a bool
+                return False
+
         def is_a_change(key, val):
             if key in self._settings:
-                was, val = self.knobs[key], self._translated(key, val)
-                # not all values compare to a bool (arrays, signals)
-                return not (is_first and (was is val or (was == val) is True))
+                # (a recording starts with values that are translated already)
+                now = self.knobs[key]
+                return not is_first or not (
+                    is_same(now, val) or is_same(now, self._translated(key, val))
+                )
             return key in self._dials or key not in self.knobs
 
         return {k: v for k, v in updates.items() if is_a_change(k, v)}
@@ -1150,7 +1170,10 @@ class Synth(MutableMapping):
     def replay_events(self, control_events, *, tail_time=1.0):
         """Play a recording (see :meth:`get_recording`) at the pace it was made."""
         # (a copy: what is played may be recorded in the same list)
-        events = ReplayEvents(list(control_events), emit_none=False)
+        control_events = list(control_events)
+        if not control_events:
+            raise IndexError("Nothing to replay: there are no events.")
+        events = ReplayEvents(control_events, emit_none=False)
         self.play_events(events, tail_time=tail_time)
 
     def _apply_event_sequence(self, events, delay_func, raw_params):

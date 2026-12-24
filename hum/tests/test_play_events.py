@@ -4,6 +4,8 @@ No sound and no waiting: the fake ``pyo`` of ``conftest.py``, and a clock that m
 only when somebody sleeps.
 """
 
+from fractions import Fraction
+
 import pytest
 
 
@@ -169,23 +171,60 @@ def test_a_rebuild_keeps_how_a_dial_moves(played):
     assert gliding == {"value": 880, "time": 3, "mul": 0.5, "add": 3}
 
 
-def test_a_rebuilt_dial_moves_from_where_it_was(played, fake_pyo_util, monkeypatch):
+def _dial(synth):
+    return {k: getattr(synth.knobs["freq"], k) for k in ("init", "value", "time")}
+
+
+def test_a_rebuilt_dial_moves_from_where_it_was(played):
     synth, _ = played()
-    specs = []
-    make_sigto = fake_pyo_util.dict_to_sigto
-
-    def spy(spec):
-        specs.append(spec)
-        return make_sigto(spec)
-
     with synth:
-        monkeypatch.setattr(fake_pyo_util, "dict_to_sigto", spy)
         synth.update({"freq": {"value": 880, "time": 3}, "waveform": "saw"})
+        assert _dial(synth) == {"init": 440, "value": 880, "time": 3}
         synth.update({"waveform": "square"})
-    assert [(s["init"], s["value"], s["time"]) for s in specs] == [
-        (440, 880, 3),
-        (880, 880, 3),
-    ]
+        assert _dial(synth) == {"init": 880, "value": 880, "time": 3}
+
+
+def test_a_start_after_a_rebuild_does_not_glide(played):
+    synth, _ = played()
+    with synth:
+        synth.update({"freq": {"value": 880, "time": 3}, "waveform": "saw"})
+    with synth:
+        assert _dial(synth) == {"init": 0, "value": 880, "time": 0.025}
+        assert synth.knobs["waveform"] == "saw"
+    assert synth.get_recording()[0][1]["freq"]["time"] == 0.025
+
+
+@pytest.mark.parametrize(
+    "value, init, time",
+    [(Fraction(880), 880, 3), ([880, 890], 0, 0.025)],
+    ids=["a number that is not a float", "a list"],
+)
+def test_a_rebuilt_dial_never_glides_up_from_0(played, value, init, time):
+    synth, _ = played()
+    with synth:
+        synth.update({"freq": {"value": value, "time": 3}})
+        synth.update({"waveform": "saw"})
+        assert _dial(synth) == {"init": init, "value": value, "time": time}
+
+
+def test_a_translated_setting_replays_as_it_was(played):
+    trans = {"waveform": lambda name: name + "!"}
+    synth, log = played(value_trans=trans)
+    with synth:
+        synth.update({"waveform": "saw"})
+    with synth:
+        pass
+    recording = synth.get_recording()
+    log.clear()
+    synth.replay_events(recording)
+    assert [what for _, what in log if str(what).startswith("build")] == ["build saw!"]
+
+
+def test_nothing_to_replay_is_said_before_the_synth_starts(played):
+    synth, log = played()
+    with pytest.raises(IndexError, match="Nothing to replay"):
+        synth.replay_events([])
+    assert log == []
 
 
 def test_a_recording_holds_parameters_that_cannot_be_updated(played):
@@ -219,7 +258,9 @@ def test_a_setting_that_does_not_compare_to_a_bool(played):
     synth, log = played(tone)
     synth.replay_events([(0, {"waveform": _Array(), "freq": 1})])
     synth.replay_events([(0, {"waveform": synth.knobs["waveform"], "freq": 2})])
-    assert [v for _, v in _values(log)] == [1, 2]
+    synth.replay_events([(0, {"waveform": [_Array()], "freq": 3})])
+    synth.replay_events([(0, {"waveform": [_Array()], "freq": 4})])
+    assert [v for _, v in _values(log)] == [1, 2, 3, 4]
 
 
 def test_a_setting_that_is_a_dict_is_translated_whole(played):
