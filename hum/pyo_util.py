@@ -850,8 +850,8 @@ class Synth(MutableMapping):
 
         # Start from live current knob values
         for k, v in self.knobs.items():
-            if isinstance(v, SigTo):
-                merged_params[k] = sigto_to_dict(v)
+            if isinstance(v, SigTo):  # (a setting may hold one too)
+                merged_params[k] = sigto_to_dict(v) if k in self._dials else v.value
             else:
                 merged_params[k] = v
 
@@ -862,7 +862,9 @@ class Synth(MutableMapping):
         # that is its value only, or it would move there from 0 in the time it last had.
         self._synth_func_params.update(
             {
-                k: v["value"] if isinstance(self.knobs[k], SigTo) else v
+                k: v["value"]
+                if k in self._dials and isinstance(self.knobs[k], SigTo)
+                else v
                 for k, v in merged_params.items()
             }
         )
@@ -1160,6 +1162,8 @@ class Synth(MutableMapping):
             if key in self._settings:
                 # (a recording starts with values that are translated already)
                 now = self.knobs[key]
+                if isinstance(now, SigTo) and isinstance(val, dict):
+                    now = sigto_to_dict(now)  # as it is recorded
                 return not is_first or not (
                     is_same(now, val) or is_same(now, self._translated(key, val))
                 )

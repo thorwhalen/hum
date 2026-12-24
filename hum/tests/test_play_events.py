@@ -241,6 +241,39 @@ def test_a_recording_holds_parameters_that_cannot_be_updated(played):
     assert 220 in [v for _, v in _values(log)]
 
 
+def test_a_setting_that_holds_a_signal(played, fake_pyo_util):
+    built = []
+
+    def tone(freq=440, amp=0.5, waveform="sine"):
+        built.append(amp)
+        return played.output()
+
+    synth, _ = played(tone, settings="amp waveform")
+    signal = fake_pyo_util.SigTo(0.3, 2)
+    with synth:
+        synth.update({"amp": signal})
+        assert built[-1] is signal
+    with synth:
+        pass
+    n_built = len(built)
+    synth.replay_events(synth.get_recording())
+    assert len(built) == n_built + 1  # started, and not built again
+    with synth:
+        synth.update({"waveform": "saw"})
+        assert built[-1] == 0.3
+        synth.update({"amp": signal})
+        synth.update({"amp": 0.7})
+        assert built[-1] == 0.7
+
+
+def test_a_setting_that_was_deleted_can_be_set_again(played):
+    synth, log = played()
+    with synth:
+        del synth.knobs["waveform"]
+        synth.update({"waveform": "saw"})
+    assert (0, "build saw") in log
+
+
 class _Array:
     """As a numpy array: comparing gives one answer per element, not a bool."""
 
