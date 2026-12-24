@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 0.6960186958312988,
+  "commit_message": "Synth plays events as they come, and rebuilds for a changed setting (#12)\n\n* play_events applies each event as it arrives, through Synth.update\n\n* A replay takes any recording of its synth, and a rebuild keeps how the dials move\n\n* A start after a rebuild does not glide; a replay does not translate the settings of its first event twice\n\n* Only dials are unwrapped in a rebuild: a setting may hold a signal",
+  "commit_sha": "f16df1c7b084984b61ecd357209db78d2e3380a8",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 138,
+      "comment_lines_ratio": 0.0589491670226399,
+      "docs_lines": 502,
+      "empty_lines": 468,
+      "empty_lines_ratio": 0.19991456642460487,
+      "files_analyzed": 12,
+      "function_lines": 1669,
+      "function_lines_ratio": 0.7129431866723622,
+      "mean_lines_per_function": 13.908333333333333,
+      "num_classes": 12,
+      "num_functions": 120,
+      "pypi_version": "1.0.16",
+      "total_lines": 2341
+    },
+    "wily": {
+      "cyclomatic_avg": 2.958974358974359,
+      "files_analyzed": 24,
+      "maintainability_index": 74.48616063178594,
+      "total_loc": 3950
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T06:12:24Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/thorwhalen/hum/actions/runs/51524252956",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T06:16:41.193850Z",
+  "workflow_status": {}
+}

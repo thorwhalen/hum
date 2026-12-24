@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T06:16:35.519043Z
+timestamp,2026-12-24T06:16:41.193850Z
 commit_sha,f16df1c7b084984b61ecd357209db78d2e3380a8
 commit_message,"Synth plays events as they come, and rebuilds for a changed setting (#12)
 
@@ -39,4 +39,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,0.7081577777862549
+collection_duration_seconds,0.6960186958312988
