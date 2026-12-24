@@ -776,10 +776,7 @@ class Synth(MutableMapping):
         rebuild_updates = {}
 
         for k, v in updates.items():
-            if self._has_value_trans and k in self._value_trans:
-                before_v = v
-                v = self._value_trans[k](v)
-                print(f"{before_v} -> {v}")
+            v = self._translated(k, v)
             if k in self._dials:
                 live_updates[k] = v
             elif k in self._settings:
@@ -796,6 +793,18 @@ class Synth(MutableMapping):
 
         if rebuild_updates:
             self._rebuild_graph(rebuild_updates)
+
+    def _translated(self, key, val):
+        """``val`` through the ``value_trans`` of ``key``, if it has one.
+
+        Of a transition (``{"value": 60, "time": 1}``), only the value is translated.
+        """
+        if not self._has_value_trans or key not in self._value_trans:
+            return val
+        trans = self._value_trans[key]
+        if not isinstance(val, dict):
+            return trans(val)
+        return {**val, "value": trans(val["value"])} if "value" in val else val
 
     def _record_update(self, updates: KnobsDict):
         """
@@ -1091,6 +1100,9 @@ class Synth(MutableMapping):
         Play an event stream, applying updates from either:
         - an iterator yielding KnobsDicts or None (real-time stream), or
         - a list of (timestamp, KnobsDict) pairs (automatically wrapped).
+
+        Each event is applied when the stream yields it, as :meth:`update` does: a
+        dial moves, a setting that changes rebuilds the synth.
         """
         # Auto-wrap if we detect a list of (timestamp, KnobsDict) format
         if isinstance(events, list) and events and isinstance(events[0], tuple):
@@ -1098,37 +1110,46 @@ class Synth(MutableMapping):
             if isinstance(ts, (int, float)) and isinstance(ev, dict):
                 events = ReplayEvents(events)
 
-        filtered_events = []
-        curr_time = 0.0
-        for e in events:
-            if e is not None:
-                filtered_events.append((curr_time, e))
-                curr_time += inter_event_delay
-            else:
-                time.sleep(idle_sleep_time)
-
-        def delay_func(dur):
-            time.sleep(dur)
-
         with self:
-            self._apply_event_sequence(filtered_events, delay_func)
+            is_first = True
+            for updates in events:
+                if updates is None:
+                    time.sleep(idle_sleep_time)
+                    continue
+                if inter_event_delay and not is_first:
+                    time.sleep(inter_event_delay)
+                is_first = False
+                self.update(self._without_unchanged_settings(updates))
             time.sleep(tail_time)
 
-    def replay_events(self, control_events, *, tail_time=1.0):
-        self.play_events(ReplayEvents(control_events), tail_time=tail_time)
+    def _without_unchanged_settings(self, updates: KnobsDict) -> KnobsDict:
+        """``updates`` less the settings that are so already: a recording starts with all
+        of them, and a rebuild restarts the sound."""
 
-    def _apply_event_sequence(self, events, delay_func, raw_params=None):
+        def is_unchanged(key, val):
+            return key in self._settings and self.knobs[key] == self._translated(
+                key, val
+            )
+
+        return {k: v for k, v in updates.items() if not is_unchanged(k, v)}
+
+    def replay_events(self, control_events, *, tail_time=1.0):
+        """Play a recording (see :meth:`get_recording`) at the pace it was made."""
+        events = ReplayEvents(control_events, emit_none=False)
+        self.play_events(events, tail_time=tail_time)
+
+    def _apply_event_sequence(self, events, delay_func, raw_params):
         """
-        Apply a sequence of events using a delay function.
+        Apply a sequence of events to the signals of an offline render.
 
         Parameters
         ----------
         events : Iterable[Tuple[float, KnobsDict]]
             Timestamped knob updates.
         delay_func : Callable[[float], None]
-            Function to call to delay between events (e.g., time.sleep or offline record trigger).
-        raw_params : Optional[Dict[str, SigTo]]
-            If provided, updates will be applied to this dict instead of self.knobs.
+            Function to call to delay between events (the offline record trigger).
+        raw_params : Dict[str, SigTo]
+            The signals that the updates are applied to.
         """
         if not events:
             return
@@ -1142,24 +1163,14 @@ class Synth(MutableMapping):
             dur = next_time - event_time if next_time is not None else None
 
             for key, val in updates.items():
-                target = raw_params[key] if raw_params else self.knobs[key]
-
-                if self._has_value_trans:
-                    if not isinstance(val, dict):
-                        val = self._value_trans[key](val)
-                    else:
-                        if "value" in val:
-                            val["value"] = self._value_trans[key](val["value"])
-
-                if isinstance(target, SigTo):
-                    if isinstance(val, dict):
-                        for attr in ["value", "time", "mul", "add"]:
-                            if attr in val:
-                                setattr(target, attr, val[attr])
-                    else:
-                        target.value = val
-                elif raw_params is None:
-                    self.knobs[key] = val
+                target = raw_params[key]
+                val = self._translated(key, val)
+                if isinstance(val, dict):
+                    for attr in ["value", "time", "mul", "add"]:
+                        if attr in val:
+                            setattr(target, attr, val[attr])
+                else:
+                    target.value = val
 
             if dur is not None:
                 delay_func(dur)
