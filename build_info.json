@@ -1,36 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T05:37:53Z",
+  "built_at": "2026-12-24T06:17:40Z",
   "package": {
     "name": "hum",
-    "version": "1.0.15",
+    "version": "1.0.17",
     "display_name": "hum",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "dc932c3e7df85fd3261673db2a0bb032069ff22e",
-    "short_commit": "dc932c3",
+    "commit": "e0db914b9a984d134f4ff4b7d243e64d1605acee",
+    "short_commit": "e0db914",
     "branch": "master",
-    "tags": [],
+    "tags": [
+      "1.0.17"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hum",
-    "commit_url": "https://github.com/thorwhalen/hum/commit/dc932c3e7df85fd3261673db2a0bb032069ff22e",
+    "commit_url": "https://github.com/thorwhalen/hum/commit/e0db914b9a984d134f4ff4b7d243e64d1605acee",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hum",
-    "sha": "dc932c3e7df85fd3261673db2a0bb032069ff22e",
+    "sha": "f16df1c7b084984b61ecd357209db78d2e3380a8",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45118791050",
-    "run_url": "https://github.com/thorwhalen/hum/actions/runs/45118791050",
+    "run_id": "51524897105",
+    "run_url": "https://github.com/thorwhalen/hum/actions/runs/51524897105",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,16 +62,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "1.0.16",
-    "relation": "behind",
+    "latest": "1.0.17",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hum && cd hum\ngit checkout dc932c3e7df85fd3261673db2a0bb032069ff22e\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hum && cd hum\ngit checkout e0db914b9a984d134f4ff4b7d243e64d1605acee\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (1.0.15) is behind the latest release on PyPI (1.0.16): `pip install hum` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

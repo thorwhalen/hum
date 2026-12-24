@@ -77,7 +77,7 @@ Note, the rounder rounds to nearest multiple of round_to, not to the nearest dec
 1.235
 ```
 
-### hum.util.round_numbers(items, round_to=0.001, , index_of_item_number=None, egress=None)
+### hum.util.round_numbers(items, round_to=0.001, `*`, index_of_item_number=None, egress=None)
 
 Round numbers in an iterable, optionally extracting the number to round from an index.
 
@@ -105,7 +105,7 @@ Round numbers in an iterable, optionally extracting the number to round from an 
 [[1.2, 'one'], [3.1, 'three']]
 ```
 
-### hum.util.scale_frequencies(scale=(0, 2, 4, 5, 7, 9, 11), , tuning=440.0, octave_range=(0, 10))
+### hum.util.scale_frequencies(scale=(0, 2, 4, 5, 7, 9, 11), `*`, tuning=440.0, octave_range=(0, 10))
 
 Get frequencies for a given scale.
 
@@ -117,11 +117,11 @@ Get frequencies for a given scale.
 * **Returns:**
   A list of frequencies corresponding to the notes in the given scale.
 
-### hum.util.scale_snapper(scale=(0, 2, 4, 5, 7, 9, 11), , tuning=440.0, octave_range=(0, 10))
+### hum.util.scale_snapper(scale=(0, 2, 4, 5, 7, 9, 11), `*`, tuning=440.0, octave_range=(0, 10))
 
 Snap frequency to the nearest midi note of the midi_nodes list, modulo 12.
 
-### hum.util.simple_chunker(a, chk_size, , include_tail=True)
+### hum.util.simple_chunker(a, chk_size, `*`, include_tail=True)
 
 Chunks an iterable into non-overlapping chunks of size `chk_size`.
 

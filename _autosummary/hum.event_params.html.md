@@ -103,7 +103,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 Raised (as a warning) when a recorded event cannot be honored on render.
 
-### hum.event_params.plan_render_params(control_events, , dials, settings, settings_defaults=None, warn_on_ignored=True)
+### hum.event_params.plan_render_params(control_events, `*`, dials, settings, settings_defaults=None, warn_on_ignored=True)
 
 Split a recorded control-event stream into dials to drive and settings to bake.
 
