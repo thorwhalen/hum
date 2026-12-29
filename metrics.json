@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 0.7748510837554932,
+  "collection_duration_seconds": 0.6111962795257568,
   "commit_message": "A render removes its temporary file, and a synth starts again where its dials were (#13)\n\nThe dials keep their value, mul and add over stop and start, however they were moved.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "e3effc00ba0636c3169571103f3d161b86235e1b",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-29T21:11:57.276399Z",
+  "timestamp": "2026-12-29T21:12:00.316436Z",
   "workflow_status": {}
 }

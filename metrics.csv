@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-29T21:11:57.276399Z
+timestamp,2026-12-29T21:12:00.316436Z
 commit_sha,e3effc00ba0636c3169571103f3d161b86235e1b
 commit_message,"A render removes its temporary file, and a synth starts again where its dials were (#13)
 
@@ -35,4 +35,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,0.7748510837554932
+collection_duration_seconds,0.6111962795257568
