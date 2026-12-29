@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-24 06:17 UTC** from commit <a href="https://github.com/thorwhalen/hum/commit/e0db914b9a984d134f4ff4b7d243e64d1605acee"><code>e0db914</code></a> on branch <code>master</code>, for **hum 1.0.17** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 21:12 UTC** from commit <a href="https://github.com/thorwhalen/hum/commit/e3effc00ba0636c3169571103f3d161b86235e1b"><code>e3effc0</code></a> on branch <code>master</code>, for **hum 1.0.17** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (1.0.17) is behind the latest release on PyPI (1.0.18): `pip install hum` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hum/commit/e0db914b9a984d134f4ff4b7d243e64d1605acee"><code>e0db914b9a984d134f4ff4b7d243e64d1605acee</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hum/commit/e3effc00ba0636c3169571103f3d161b86235e1b"><code>e3effc00ba0636c3169571103f3d161b86235e1b</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>1.0.17</code> |
+| Tags at this commit | none |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/hum</code> |
 
@@ -26,15 +28,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hum</code> |
-| Run | <a href="https://github.com/thorwhalen/hum/actions/runs/51524897105">51524897105</a> |
+| Run | <a href="https://github.com/thorwhalen/hum/actions/runs/52614629751">52614629751</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>f16df1c7b084984b61ecd357209db78d2e3380a8</code> (in the history of the built commit) |
+| Event commit | <code>e3effc00ba0636c3169571103f3d161b86235e1b</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.32 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +55,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hum/1.0.17/">1.0.17</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/hum/1.0.18/">1.0.18</a>, newer than the documented version (1.0.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hum && cd hum
-git checkout e0db914b9a984d134f4ff4b7d243e64d1605acee
-pip install "epythet==0.2.32"
+git checkout e3effc00ba0636c3169571103f3d161b86235e1b
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

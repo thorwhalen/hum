@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T06:17:40Z",
+  "built_at": "2026-12-29T21:12:54Z",
   "package": {
     "name": "hum",
     "version": "1.0.17",
@@ -9,30 +9,28 @@
   },
   "git": {
     "available": true,
-    "commit": "e0db914b9a984d134f4ff4b7d243e64d1605acee",
-    "short_commit": "e0db914",
+    "commit": "e3effc00ba0636c3169571103f3d161b86235e1b",
+    "short_commit": "e3effc0",
     "branch": "master",
-    "tags": [
-      "1.0.17"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hum",
-    "commit_url": "https://github.com/thorwhalen/hum/commit/e0db914b9a984d134f4ff4b7d243e64d1605acee",
+    "commit_url": "https://github.com/thorwhalen/hum/commit/e3effc00ba0636c3169571103f3d161b86235e1b",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hum",
-    "sha": "f16df1c7b084984b61ecd357209db78d2e3380a8",
+    "sha": "e3effc00ba0636c3169571103f3d161b86235e1b",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51524897105",
-    "run_url": "https://github.com/thorwhalen/hum/actions/runs/51524897105",
+    "run_id": "52614629751",
+    "run_url": "https://github.com/thorwhalen/hum/actions/runs/52614629751",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -62,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "1.0.17",
-    "relation": "same",
+    "latest": "1.0.18",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hum && cd hum\ngit checkout e0db914b9a984d134f4ff4b7d243e64d1605acee\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hum && cd hum\ngit checkout e3effc00ba0636c3169571103f3d161b86235e1b\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (1.0.17) is behind the latest release on PyPI (1.0.18): `pip install hum` gives newer code than these docs describe."
+    ]
   }
 }

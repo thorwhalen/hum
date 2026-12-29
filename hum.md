@@ -1,4 +1,4 @@
-> built 2026-12-24 06:17 UTC from e0db914 (master) · hum 1.0.17. Details: build_info.json
+> built 2026-12-29 21:12 UTC from e3effc0 (master) · hum 1.0.17. Details: build_info.json
 
 # index.html.md
 
@@ -1111,18 +1111,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 06:17 UTC** from commit e0db914 on branch master, for **hum 1.0.17** (from pyproject.toml).
+This documentation was built on **2026-12-29 21:12 UTC** from commit e3effc0 on branch master, for **hum 1.0.17** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (1.0.17) is behind the latest release on PyPI (1.0.18): `pip install hum` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | e0db914b9a984d134f4ff4b7d243e64d1605acee |
+| Commit              | e3effc00ba0636c3169571103f3d161b86235e1b |
 | Branch              | master                                   |
-| Tags at this commit | 1.0.17                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/hum        |
 
@@ -1131,15 +1133,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hum                                                                |
-| Run          | 51524897105                                                                   |
+| Run          | 52614629751                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | f16df1c7b084984b61ecd357209db78d2e3380a8 (in the history of the built commit) |
+| Event commit | e3effc00ba0636c3169571103f3d161b86235e1b (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1158,14 +1160,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 1.0.17, the same as the documented version.
+Latest release: 1.0.18, newer than the documented version (1.0.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hum && cd hum
-git checkout e0db914b9a984d134f4ff4b7d243e64d1605acee
-pip install "epythet==0.2.32"
+git checkout e3effc00ba0636c3169571103f3d161b86235e1b
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
