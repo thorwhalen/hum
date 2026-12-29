@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.768007755279541,
-  "commit_message": "Merge ffd11f34f27f87eb882c4edd51a30bcc950cf47a into e0db914b9a984d134f4ff4b7d243e64d1605acee",
-  "commit_sha": "b258bfd66c4fc8126b99f95264ec6be4668c7aca",
+  "collection_duration_seconds": 0.6036038398742676,
+  "commit_message": "Merge 80036ba5f83fca03556b5f7beb8d3cc09885b60a into e0db914b9a984d134f4ff4b7d243e64d1605acee",
+  "commit_sha": "aec18e0abe1396cbdafcf552598801f035a1a934",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -12,35 +12,35 @@
     },
     "umpyre_stats": {
       "comment_lines": 138,
-      "comment_lines_ratio": 0.058301647655259824,
-      "docs_lines": 509,
-      "empty_lines": 471,
-      "empty_lines_ratio": 0.19898605830164764,
+      "comment_lines_ratio": 0.05825242718446602,
+      "docs_lines": 513,
+      "empty_lines": 472,
+      "empty_lines_ratio": 0.19924018573237653,
       "files_analyzed": 12,
-      "function_lines": 1693,
-      "function_lines_ratio": 0.7152513730460498,
-      "mean_lines_per_function": 13.991735537190083,
+      "function_lines": 1695,
+      "function_lines_ratio": 0.7154917686787674,
+      "mean_lines_per_function": 14.008264462809917,
       "num_classes": 12,
       "num_functions": 121,
       "pypi_version": "1.0.17",
-      "total_lines": 2367
+      "total_lines": 2369
     },
     "wily": {
-      "cyclomatic_avg": 2.9292929292929295,
+      "cyclomatic_avg": 2.92,
       "files_analyzed": 25,
-      "maintainability_index": 73.49572580359998,
-      "total_loc": 4112
+      "maintainability_index": 73.33723967828895,
+      "total_loc": 4133
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T06:18:25Z",
+      "last_success_timestamp": "2026-12-29T21:05:06Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/hum/actions/runs/51525237335",
+      "run_url": "https://github.com/thorwhalen/hum/actions/runs/52613389925",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-29T21:04:59.857089Z",
+  "timestamp": "2026-12-29T21:07:49.388611Z",
   "workflow_status": {}
 }
