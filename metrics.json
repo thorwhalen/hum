@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.6420388221740723,
-  "commit_message": "Merge 80036ba5f83fca03556b5f7beb8d3cc09885b60a into e0db914b9a984d134f4ff4b7d243e64d1605acee",
-  "commit_sha": "aec18e0abe1396cbdafcf552598801f035a1a934",
+  "collection_duration_seconds": 0.5815339088439941,
+  "commit_message": "The dials are stored at the start, however they were moved\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "80036ba5f83fca03556b5f7beb8d3cc09885b60a",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-29T21:07:59.088108Z",
+  "timestamp": "2026-12-29T21:08:01.419574Z",
   "workflow_status": {}
 }
