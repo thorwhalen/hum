@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 0.5815339088439941,
+  "collection_duration_seconds": 0.6481330394744873,
   "commit_message": "The dials are stored at the start, however they were moved\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "80036ba5f83fca03556b5f7beb8d3cc09885b60a",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-29T21:08:01.419574Z",
+  "timestamp": "2026-12-29T21:08:07.789174Z",
   "workflow_status": {}
 }
