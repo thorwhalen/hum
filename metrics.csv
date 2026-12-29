@@ -1,10 +1,8 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-29T21:04:56.855475Z
-commit_sha,ffd11f34f27f87eb882c4edd51a30bcc950cf47a
-commit_message,"A render removes its temporary file, and a synth starts again where its dials were
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+timestamp,2026-12-29T21:04:59.857089Z
+commit_sha,b258bfd66c4fc8126b99f95264ec6be4668c7aca
+commit_message,Merge ffd11f34f27f87eb882c4edd51a30bcc950cf47a into e0db914b9a984d134f4ff4b7d243e64d1605acee
 python_version,3.10
 metrics.umpyre_stats.num_functions,121
 metrics.umpyre_stats.num_classes,12
@@ -33,4 +31,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,0.7671408653259277
+collection_duration_seconds,0.768007755279541
