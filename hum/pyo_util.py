@@ -859,8 +859,8 @@ class Synth(MutableMapping):
         # Also update with explicit new rebuild updates
         merged_params.update(rebuild_updates)
 
-        # Store the settings: what the next start() starts from. (It reads the dials
-        # from the knobs: see `_keep_dials`.)
+        # Store updated synth_func_params: what the next start() starts from. (The dials
+        # follow below, by `_keep_dials`.)
         self._synth_func_params.update(
             {k: v for k, v in merged_params.items() if k not in self._dials}
         )
@@ -881,6 +881,7 @@ class Synth(MutableMapping):
                 new_initial_knob_params[name] = spec
 
         self.knobs = Knobs(new_initial_knob_params)
+        self._keep_dials()
 
         # Rebuild output
         try:
@@ -897,17 +898,21 @@ class Synth(MutableMapping):
         """Store where the dials are now: what ``start()`` starts from.
 
         That is their value, mul and add. Not the time that they last had, or they would
-        move there from 0 in that time: it is the one the synth function gives, if any.
+        move there from 0 in that time: it is the one the synth function gives, if any,
+        and so is the init.
         """
         for name in self._dials:
             sig = self.knobs.get(name)
             if not isinstance(sig, SigTo):
                 continue
-            spec = {"value": sig.value, "mul": sig.mul, "add": sig.add}
             default = self._synth_func_defaults[name]
-            if isinstance(default, dict) and "time" in default:
-                spec["time"] = default["time"]
-            self._synth_func_params[name] = spec
+            given = default if isinstance(default, dict) else {}
+            self._synth_func_params[name] = {
+                **{k: given[k] for k in ("time", "init") if k in given},
+                "value": sig.value,
+                "mul": sig.mul,
+                "add": sig.add,
+            }
 
     @property
     def _initial_knob_params(self):

@@ -107,7 +107,7 @@ def test_a_dial_keeps_mul_and_add_but_does_not_glide_up_at_the_start(synth, rebu
 
 
 def test_a_dial_starts_in_the_time_that_the_synth_function_gives_it(fake_pyo_util):
-    def tone(freq={"value": 440, "time": 1}, amp=0.5):
+    def tone(freq={"value": 440, "time": 1, "init": 440}, amp=0.5):
         return Output()
 
     synth = fake_pyo_util.Synth(tone, dials="freq amp")
@@ -115,6 +115,7 @@ def test_a_dial_starts_in_the_time_that_the_synth_function_gives_it(fake_pyo_uti
         synth(freq={"value": 220, "time": 3})
     with synth:
         assert _dial(synth) == {"value": 220, "time": 1, "mul": 1, "add": 0}
+        assert synth.knobs["freq"].init == 440
 
 
 def test_a_dial_moved_through_the_knobs_is_kept_too(synth):
@@ -125,9 +126,30 @@ def test_a_dial_moved_through_the_knobs_is_kept_too(synth):
 
 
 def test_a_dial_set_before_the_first_start(synth):
-    synth(freq=660)
+    synth(freq={"value": 660, "time": 2})
+    with synth:
+        assert _dial(synth) == {"value": 660, "time": 2, "mul": 1, "add": 0}
+
+
+def test_a_dial_taken_from_the_knobs_starts_where_the_last_rebuild_had_it(synth):
+    with synth:
+        synth(freq=660)
+        synth(waveform="saw")
+        del synth.knobs["freq"]
     with synth:
         assert _dial(synth)["value"] == 660
+
+
+def test_a_parameter_that_is_no_dial_or_setting_is_kept_by_a_rebuild(fake_pyo_util):
+    def tone(freq=440, amp=0.5, waveform="sine"):
+        return Output()
+
+    synth = fake_pyo_util.Synth(tone, dials="freq", settings="waveform")
+    with synth:
+        synth.knobs.update({"amp": 0.1})
+        synth(waveform="saw")
+    with synth:
+        assert (synth.knobs["amp"], synth.knobs["waveform"]) == (0.1, "saw")
 
 
 def test_a_replay_starts_from_the_last_state_and_a_recording_names_it_all(synth):
