@@ -52,8 +52,9 @@ def test_a_render_that_fails_leaves_no_file(synth, temp_files, fake_pyo_util):
         raise OSError("no space")
 
     fake_pyo_util.NewTable.save = save
-    with pytest.raises(OSError, match="no space"):
-        synth.render_events(EVENTS)
+    for egress in (len, None):
+        with pytest.raises(OSError, match="no space"):
+            synth.render_events(EVENTS, egress=egress)
     assert temp_files() == []
 
 
@@ -105,15 +106,39 @@ def test_a_dial_keeps_mul_and_add_but_does_not_glide_up_at_the_start(synth, rebu
         assert _dial(synth) == {"value": 880, "time": 0.025, "mul": 0.5, "add": 3}
 
 
-def test_only_the_dials_that_moved_are_changed(fake_pyo_util):
+def test_a_dial_starts_in_the_time_that_the_synth_function_gives_it(fake_pyo_util):
     def tone(freq={"value": 440, "time": 1}, amp=0.5):
         return Output()
 
     synth = fake_pyo_util.Synth(tone, dials="freq amp")
     with synth:
-        synth(amp=0.1)
+        synth(freq={"value": 220, "time": 3})
     with synth:
-        assert _dial(synth)["time"] == 1
+        assert _dial(synth) == {"value": 220, "time": 1, "mul": 1, "add": 0}
+
+
+def test_a_dial_moved_through_the_knobs_is_kept_too(synth):
+    with synth:
+        synth.knobs.update({"freq": 660})
+    with synth:
+        assert _dial(synth)["value"] == 660
+
+
+def test_a_dial_set_before_the_first_start(synth):
+    synth(freq=660)
+    with synth:
+        assert _dial(synth)["value"] == 660
+
+
+def test_a_replay_starts_from_the_last_state_and_a_recording_names_it_all(synth):
+    with synth:
+        synth(freq={"value": 220, "mul": 2})
+    recording = [(0, {"freq": {"value": 440, "time": 0.025, "mul": 1, "add": 0}})]
+    synth.replay_events(recording, tail_time=0)
+    assert _dial(synth) == recording[0][1]["freq"]
+    synth.replay_events([(0, {"amp": 0.1})], tail_time=0)
+    assert _dial(synth)["value"] == 440
+    assert _dial(synth, "amp")["value"] == 0.1
 
 
 def test_a_value_is_translated_once_over_many_starts(fake_pyo_util):
@@ -128,9 +153,3 @@ def test_a_value_is_translated_once_over_many_starts(fake_pyo_util):
     for _ in range(2):
         with synth:
             assert _dial(synth)["value"] == 60
-
-
-def test_a_render_does_not_depend_on_what_was_played_before(synth):
-    with synth:
-        synth(freq=660)
-    assert synth._synth_func_defaults["freq"] == 440
