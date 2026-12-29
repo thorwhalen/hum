@@ -2,6 +2,7 @@
 
 import numbers
 import os
+from contextlib import suppress
 from functools import partial
 import tempfile
 import inspect
@@ -794,9 +795,25 @@ class Synth(MutableMapping):
         }
         if live_updates:
             self.knobs.update(live_updates)
+            for k in live_updates:
+                if isinstance(self.knobs[k], SigTo):  # (it is none before a start)
+                    spec = sigto_to_dict(self.knobs[k])
+                    self._synth_func_params[k] = self._start_spec(k, spec)
 
         if rebuild_updates:
             self._rebuild_graph(rebuild_updates, start_dials_at=values_before)
+
+    def _start_spec(self, dial, spec: dict) -> dict:
+        """What ``dial`` starts from at the next ``start()``, when it is at ``spec`` now.
+
+        Not the time that it last had, or it would move there from 0 in that time: the
+        time is the one the synth function gives it, if any.
+        """
+        default = self._synth_func_defaults[dial]
+        spec = {k: v for k, v in spec.items() if k != "time"}
+        if isinstance(default, dict) and "time" in default:
+            spec["time"] = default["time"]
+        return spec
 
     def _translated(self, key, val):
         """``val`` through the ``value_trans`` of ``key``, if it has one.
@@ -858,11 +875,10 @@ class Synth(MutableMapping):
         # Also update with explicit new rebuild updates
         merged_params.update(rebuild_updates)
 
-        # Store updated synth_func_params: what the next start() starts from. For a dial
-        # that is its value only, or it would move there from 0 in the time it last had.
+        # Store updated synth_func_params: what the next start() starts from.
         self._synth_func_params.update(
             {
-                k: v["value"]
+                k: self._start_spec(k, v)
                 if k in self._dials and isinstance(self.knobs[k], SigTo)
                 else v
                 for k, v in merged_params.items()
@@ -1032,6 +1048,9 @@ class Synth(MutableMapping):
     ):
         """Render the control events to an audio file or return it via an egress function.
 
+        The file is kept when you give its ``output_filepath``, or when ``egress=None``
+        asks for its path; otherwise it is temporary, and removed once it is read.
+
         Only *dials* are driven by a live control signal (``SigTo``). *Settings* --
         the structural parameters that require a graph rebuild -- are baked into
         the single render graph from the recording's initial snapshot, falling
@@ -1091,6 +1110,8 @@ class Synth(MutableMapping):
         finally:
             table_recorder.stop()
 
+        # (with egress=None, the caller gets the path)
+        is_scratch = output_filepath is None and egress is not None
         if output_filepath is None:
             tmpfile = tempfile.NamedTemporaryFile(
                 suffix=f".{file_format}", delete=False
@@ -1098,16 +1119,21 @@ class Synth(MutableMapping):
             output_filepath = tmpfile.name
             tmpfile.close()
 
-        table.save(output_filepath)
+        try:
+            table.save(output_filepath)
 
-        if egress is None:
-            return output_filepath
-        elif callable(egress):
-            with open(output_filepath, "rb") as f:
-                audio = f.read()
-            return egress(audio)
-        else:
-            raise ValueError("Invalid egress")
+            if egress is None:
+                return output_filepath
+            elif callable(egress):
+                with open(output_filepath, "rb") as f:
+                    audio = f.read()
+            else:
+                raise ValueError("Invalid egress")
+        finally:
+            if is_scratch:
+                with suppress(OSError):
+                    os.unlink(output_filepath)
+        return egress(audio)
 
     def play_events(
         self,
