@@ -2,6 +2,7 @@
 
 import numbers
 import os
+from contextlib import suppress
 from functools import partial
 import tempfile
 import inspect
@@ -858,15 +859,10 @@ class Synth(MutableMapping):
         # Also update with explicit new rebuild updates
         merged_params.update(rebuild_updates)
 
-        # Store updated synth_func_params: what the next start() starts from. For a dial
-        # that is its value only, or it would move there from 0 in the time it last had.
+        # Store updated synth_func_params: what the next start() starts from. (The dials
+        # follow below, by `_keep_dials`.)
         self._synth_func_params.update(
-            {
-                k: v["value"]
-                if k in self._dials and isinstance(self.knobs[k], SigTo)
-                else v
-                for k, v in merged_params.items()
-            }
+            {k: v for k, v in merged_params.items() if k not in self._dials}
         )
 
         # Rebuild knobs
@@ -885,6 +881,7 @@ class Synth(MutableMapping):
                 new_initial_knob_params[name] = spec
 
         self.knobs = Knobs(new_initial_knob_params)
+        self._keep_dials()
 
         # Rebuild output
         try:
@@ -896,6 +893,26 @@ class Synth(MutableMapping):
             ) from e
 
         self.output.out()
+
+    def _keep_dials(self):
+        """Store where the dials are now: what ``start()`` starts from.
+
+        That is their value, mul and add. Not the time that they last had, or they would
+        move there from 0 in that time: it is the one the synth function gives, if any,
+        and so is the init.
+        """
+        for name in self._dials:
+            sig = self.knobs.get(name)
+            if not isinstance(sig, SigTo):
+                continue
+            default = self._synth_func_defaults[name]
+            given = default if isinstance(default, dict) else {}
+            self._synth_func_params[name] = {
+                **{k: given[k] for k in ("time", "init") if k in given},
+                "value": sig.value,
+                "mul": sig.mul,
+                "add": sig.add,
+            }
 
     @property
     def _initial_knob_params(self):
@@ -980,11 +997,14 @@ class Synth(MutableMapping):
         Start the synthesizer.
 
         This boots the server, initializes knobs, starts the audio output,
-        and optionally begins recording.
+        and optionally begins recording. A synth that is started again keeps its last
+        state: its settings, and the value, mul and add of its dials.
         """
         if self._server is None:
             self._server = Server(**self._server_kwargs).boot()
 
+        if self.output is not None:  # it was started before
+            self._keep_dials()
         _initial_knob_params = self._initial_knob_params.copy()
 
         self.knobs = Knobs(_initial_knob_params)
@@ -1031,6 +1051,9 @@ class Synth(MutableMapping):
         suffix_buffer_seconds=0.0,
     ):
         """Render the control events to an audio file or return it via an egress function.
+
+        The file is kept when you give its ``output_filepath``, or when ``egress=None``
+        asks for its path; otherwise it is temporary, and removed once it is read.
 
         Only *dials* are driven by a live control signal (``SigTo``). *Settings* --
         the structural parameters that require a graph rebuild -- are baked into
@@ -1091,23 +1114,30 @@ class Synth(MutableMapping):
         finally:
             table_recorder.stop()
 
-        if output_filepath is None:
+        is_temporary = output_filepath is None
+        if is_temporary:
             tmpfile = tempfile.NamedTemporaryFile(
                 suffix=f".{file_format}", delete=False
             )
             output_filepath = tmpfile.name
             tmpfile.close()
 
-        table.save(output_filepath)
+        try:
+            table.save(output_filepath)
 
-        if egress is None:
-            return output_filepath
-        elif callable(egress):
-            with open(output_filepath, "rb") as f:
-                audio = f.read()
-            return egress(audio)
-        else:
-            raise ValueError("Invalid egress")
+            if egress is None:
+                is_temporary = False  # the caller gets its path
+                return output_filepath
+            elif callable(egress):
+                with open(output_filepath, "rb") as f:
+                    audio = f.read()
+            else:
+                raise ValueError("Invalid egress")
+        finally:
+            if is_temporary:
+                with suppress(OSError):
+                    os.unlink(output_filepath)
+        return egress(audio)
 
     def play_events(
         self,
@@ -1125,6 +1155,9 @@ class Synth(MutableMapping):
         Each event is applied when the stream yields it, as :meth:`update` does: a
         dial moves, and a setting rebuilds the synth, which restarts the sound (so a
         stream should name a setting only when it changes).
+
+        The synth starts from its last state, so a stream that is to sound the same each
+        time begins with all that it changes, as a recording does.
         """
         # Auto-wrap if we detect a list of (timestamp, KnobsDict) format
         if isinstance(events, list) and events and isinstance(events[0], tuple):
